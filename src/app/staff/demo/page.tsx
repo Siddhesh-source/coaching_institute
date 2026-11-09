@@ -24,6 +24,9 @@ type Query = {
 
 const SHOWN_MESSAGES = 3;
 
+/** Reset and long time jumps replay many days, so they get the longest serverless limit. */
+export const maxDuration = 300;
+
 export default async function DemoPage({ searchParams }: { searchParams: Promise<Query> }) {
   await requireUser("accounts");
   if (!env.DEMO_MODE) notFound();

@@ -20,4 +20,9 @@ const schema = z.object({
     .transform((value) => value === "true"),
 });
 
-export const env = schema.parse(process.env);
+export const env = schema.parse({
+  ...process.env,
+  // Neon on Vercel sets both. The pipeline holds a lock on one connection, which a
+  // transaction pooler would hand to someone else, so the direct address wins.
+  DATABASE_URL: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL,
+});

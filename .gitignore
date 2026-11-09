@@ -16,3 +16,6 @@ AGENTS.md
 .gstack/
 .DS_Store
 Thumbs.db
+
+# Vercel project link
+.vercel
