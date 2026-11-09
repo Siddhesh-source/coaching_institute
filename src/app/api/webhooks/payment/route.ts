@@ -1,3 +1,4 @@
+import { syncDemoClockForRequest } from "@/lib/demo-clock";
 import { env } from "@/lib/env";
 import { log } from "@/lib/log";
 import { paymentEventSchema, recordPayment } from "@/lib/payments";
@@ -35,5 +36,6 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid event" }, { status: 400 });
   }
 
+  await syncDemoClockForRequest();
   return Response.json(await recordPayment(event.data));
 }

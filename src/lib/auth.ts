@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { db } from "@/db/client";
 import { users } from "@/db/schema";
+import { syncDemoClockForRequest } from "./demo-clock";
 import { decideAccess, homeFor, missingConsents, type Role } from "@/domain/access";
 import { env } from "./env";
 import { readSession, SESSION_TTL_MS, signSession } from "./session";
@@ -33,7 +34,7 @@ export const currentUser = cache(async () => {
 
 /** Call this at the top of every protected page and server action. */
 export async function requireUser(role: Role) {
-  const user = await currentUser();
+  const [user] = await Promise.all([currentUser(), syncDemoClockForRequest()]);
   const decision = decideAccess(user, role);
 
   if (decision === "login" || !user) redirect("/login");

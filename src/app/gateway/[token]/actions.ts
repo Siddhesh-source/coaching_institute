@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { balanceOf } from "@/domain/instalments";
 import { nowOnAppDate } from "@/lib/clock";
+import { syncDemoClockForRequest } from "@/lib/demo-clock";
 import { env } from "@/lib/env";
 import { instalmentById } from "@/lib/ledger";
 import { instalmentIdFromToken } from "@/lib/pay-links";
@@ -59,6 +60,7 @@ export async function payAtGateway(formData: FormData) {
     unknown: balance,
   };
 
+  await syncDemoClockForRequest();
   const result = await sendWebhook({
     // The attempt id comes from the page, so a double click sends the same reference.
     gatewayRef: `GW-TEST-${attempt}`,

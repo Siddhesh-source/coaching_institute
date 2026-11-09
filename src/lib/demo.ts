@@ -1,10 +1,11 @@
-import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
+import { and, asc, eq, gt, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { loadSampleData } from "@/db/sample/load";
 import { instalments, payments, pipelineRuns, students } from "@/db/schema";
 import { addDays, type IsoDate } from "@/domain/dates";
 import { addCounts, emptyCounts } from "@/domain/pipeline";
 import { setDemoToday, today } from "./clock";
+import { loadDemoToday } from "./demo-clock";
 import { env } from "./env";
 import { payLinkFor } from "./pay-links";
 import { runDay } from "./pipeline";
@@ -19,13 +20,7 @@ function requireDemo() {
 /** The moved date lives in memory, so after a restart it comes back from the recorded runs. */
 export async function syncDemoClock() {
   requireDemo();
-  const [latest] = await db
-    .select({ runOn: pipelineRuns.runOn })
-    .from(pipelineRuns)
-    .where(eq(pipelineRuns.source, "time-machine"))
-    .orderBy(desc(pipelineRuns.runOn))
-    .limit(1);
-  setDemoToday(latest?.runOn ?? null);
+  await loadDemoToday();
 }
 
 /**
