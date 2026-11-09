@@ -139,6 +139,11 @@ The figures are in [operations.md](operations.md).
 | Stateless app, signed sessions | Any server can answer, so scaling out needs no redesign | Server-side sessions |
 | Node 26 LTS everywhere, chosen by hand | Tests run on the version production uses, and Dependabot would otherwise offer short-lived releases | Accepting every major bump |
 | CI builds and boots the Docker image | Docker isn't on the dev machine, so CI is the proof | Trusting an untested Dockerfile |
+| Live demo on Vercel with Neon Postgres, both in Washington (`iad1`, `us-east-1`) | Neon offered no Mumbai region. A page makes several queries, so the app sits next to the database and a parent in Jaipur pays the distance once per page, not once per query | Functions in Mumbai with the database in Washington |
+| The app uses Neon's direct address, `DATABASE_URL_UNPOOLED`, when set | The daily pipeline holds a lock on one connection, which a transaction pooler would hand to another request | Neon's pooled `DATABASE_URL` |
+| In demo mode, each request reads the moved date from the database | Serverless runs many copies with separate memory, so a date kept in memory would differ between them | Keeping the date in memory alone |
+| The live demo uses the real date, with no `APP_TODAY` | The client asked for a live date. Loading the sample runs every day from 2 Nov to yesterday through the pipeline, and the cron runs today | A fixed demo date |
+| Migrations and the sample load run by hand, not in the build | A build should never change the database, and the seed resets all data | Migrating on every deploy |
 
 ## Foundations, kept from the core build
 

@@ -50,7 +50,7 @@ Label each of these in the Technical Design Document. Add new ones here as they 
 | Instalment plans | ₹1,20,000 as 4 × ₹30,000 or 3 × ₹40,000 | Fits the brief's average fee and its sample rows |
 | Batch schedules | Due dates are set per programme, and JEE 2028 and NEET 2028 batches exist | The brief gives only three sample due dates |
 | Sample data | 60 fictional students, replayed day by day as events. Beyond the 3 brief rows, all fee records, attendance and scores are invented | The brief asks for realistic sample data you create |
-| Demo date | `APP_TODAY=2026-11-02` | The sample's "23 days overdue" and "Due in 13 days" both point to this date |
+| Demo date | `APP_TODAY=2026-11-02` locally and in tests. The live demo uses the real date, and loading the sample runs every day since 2 Nov through the pipeline | The sample's "23 days overdue" and "Due in 13 days" both point to 2 Nov. The live demo should show today |
 | Reminder schedule | 7 and 1 days before, on the day, 3 days after, weekly from day 7 to day 63, then every 4 weeks up to a year, until paid | The brief says before, on and after, and to stop on payment, not after a set time. Its 60 day measure needs follow-up past 60 days, and thinning out keeps parents from feeling chased |
 | Reminder delivery | Sent to the registered number whether or not the parent has used the portal, and includes the student's name so a parent of two knows which child | Fee reminders are the service itself, and the brief wants them automatic |
 | Missed job days | Only the latest due stage goes out | A parent should never get several messages at once |

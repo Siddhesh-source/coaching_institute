@@ -1,7 +1,8 @@
 # Deployment
 
-How to run Fee Tracker locally, deploy it on the AWS free tier, and sign in as a reviewer.
+How to run Fee Tracker locally, deploy it on Vercel or the AWS free tier, and sign in as a reviewer.
 
+- [Live demo on Vercel](#live-demo-on-vercel)
 - [Demo logins](#demo-logins)
 - [Run locally](#run-locally)
 - [Environment variables](#environment-variables)
@@ -10,7 +11,48 @@ How to run Fee Tracker locally, deploy it on the AWS free tier, and sign in as a
 - [Troubleshooting](#troubleshooting)
 - [Checks](#checks)
 
-**Status:** not deployed yet. The AWS guide is written from the code and AWS documentation. A production build was started and tested locally, but the guide has not yet been run on a live AWS account.
+**Status:** live at **https://fee-tracker-puce.vercel.app**, on Vercel with Neon Postgres, in demo mode and on the real date. The AWS guide below is written from the code and AWS documentation, and has not been run on a live AWS account.
+
+## Live demo on Vercel
+
+```
+Browser -> Vercel functions in iad1 (Washington) -> Neon Postgres in us-east-1 (Washington)
+           Vercel cron calls /api/cron/daily at 03:30 UTC, 9:00 in India
+```
+
+Neon had no Mumbai region, so the app runs next to the database. A page makes several queries, so a parent in Jaipur crosses the ocean once per page, not once per query.
+
+**Settings** (`vercel.json`): region `iad1`, and the daily cron. Vercel sends `Authorization: Bearer $CRON_SECRET`, which the route checks.
+
+**Variables** on the Vercel project. Neon's integration sets the database ones:
+
+| Name | Value |
+|---|---|
+| `DATABASE_URL_UNPOOLED` | Set by Neon. The app prefers it over `DATABASE_URL`, which goes through a pooler that breaks the pipeline's lock |
+| `SESSION_SECRET`, `GATEWAY_WEBHOOK_SECRET`, `CRON_SECRET` | 32 random bytes each, stored as sensitive |
+| `APP_URL` | `https://fee-tracker-puce.vercel.app`, production only. The test gateway posts its webhook here |
+| `DEMO_MODE` | `true` |
+| `DATABASE_POOL_MAX` | `5` per instance |
+| `APP_TODAY` | Not set, so the date is today in India |
+
+**First deploy, or a new database:**
+
+```
+vercel link --project fee-tracker
+vercel env pull .env.vercel --environment=development   # Neon's values, not sensitive in Development
+# put DATABASE_URL_UNPOOLED from that file in DATABASE_URL, set APP_TODAY empty, then:
+npm run db:migrate
+npm run db:seed
+rm .env.vercel
+vercel deploy --prod
+```
+
+Migrations and the sample load run by hand, never in the build. With no `APP_TODAY`, the sample load also runs every day from 2 Nov 2026 to yesterday through the pipeline, so the figures in the tour below move on with the date. Run from India, the load takes several minutes, because every query crosses to Washington. **Reset demo** on the Reviewer console does the same from inside Vercel, much faster.
+
+**Limits:**
+- Preview deployments sit behind Vercel's login, so the test gateway works on the production address only.
+- Neon's free tier sleeps when idle, so the first request after a quiet spell is about half a second slower.
+- Vercel's free cron runs once a day, at some point within the scheduled hour.
 
 ## Deploy with Docker
 
@@ -39,6 +81,8 @@ CI builds and boots this image on every push. It has not been run on a live host
 ## Demo logins
 
 Pick a language, enter a number, and the 6-digit code appears on screen, because SMS is mocked. All people and numbers are fictional.
+
+The figures below are for 2 Nov 2026, the brief's sample day. On the live demo they move on with the real date.
 
 | Number | Role | What it shows |
 |---|---|---|

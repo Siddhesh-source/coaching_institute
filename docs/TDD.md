@@ -1,7 +1,7 @@
 # Fee Tracker: Technical Design Document
 
 **GitHub:** https://github.com/Siddhesh-source/coaching_institute
-**Live app:** not deployed yet (see [deployment.md](../deployment.md))
+**Live app:** https://fee-tracker-puce.vercel.app (Vercel and Neon, demo mode, live date. See [deployment.md](../deployment.md))
 **Version:** 1.0.0 plus the unreleased changes in the [changelog](../CHANGELOG.md), 6 Nov 2026. The core slice works end to end, with optional depth and a level-up on top. Read with [key decisions](decisions.md), [mistakes and recovery](mistakes.md) and the [visual guide](../public/guide/index.html). [docs/BRIEF-CHECK.md](BRIEF-CHECK.md) lists every requirement.
 
 ---
@@ -103,7 +103,7 @@ The core choices are below. The level-up and data pipeline choices are in [decis
 | `gateway_ref` is unique | A repeated webhook changes nothing | Checking in code alone |
 | Lock the instalment row while matching | Two payments cannot both use the same balance | Hoping they never collide |
 | Database refuses an applied payment with no instalment | The rule holds even if the code has a bug | Code checks alone |
-| Fixed demo date, `APP_TODAY=2026-11-02` | The brief's "23 days overdue" and "Due in 13 days" both point to this date | Real date, which would make the sample wrong |
+| `APP_TODAY=2026-11-02` locally and in tests, real date on the live demo | The brief's "23 days overdue" and "Due in 13 days" both point to 2 Nov. Live, the sample catches up to today through the pipeline, so its figures move on with the date | One fixed date everywhere |
 | Pay links signed and free of student data | Safe to send in a message to a minor's family | Links needing sign-in |
 | Role read from the database per request | A role change applies at once | Role stored in the cookie |
 | Separate database for tests | Tests can wipe tables without touching demo data | Sharing one database |
@@ -515,7 +515,7 @@ The brief does not state these. Each one is my judgement.
 
 **Next, in order:**
 
-1. Deploy, using the AWS guide in [deployment.md](../deployment.md), and have Company A confirm the refund policy and Tally format.
+1. Have Company A try the live demo and confirm the refund policy and Tally format.
 2. Run the Risk Lab on Company A's real history, then set the thresholds from it.
 3. Reversal entries for refunds, and splitting a queued payment across instalments.
 4. Per-centre access for accounts users.

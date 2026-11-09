@@ -180,6 +180,7 @@ Found by the 360px polish pass and browser testing:
 | Sample data put every overdue student in NEET batches | Spread across every batch and centre, with a test |
 | A Hindi button overflowed its box | Fixed, and every screen checked in both languages |
 | An export would have broken the production build | Caught by running the build, which CI now does |
+| The first Vercel build failed: a database read added to the root layout ran while Next prebuilt static pages | Removed. The date is read in `requireUser`, the gateway and the webhook, which every page using the date goes through |
 
 ## What changed in how the work is done
 
