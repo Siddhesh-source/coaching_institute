@@ -47,7 +47,7 @@ rm .env.vercel
 vercel deploy --prod
 ```
 
-Migrations and the sample load run by hand, never in the build. With no `APP_TODAY`, the sample load also runs every day from 2 Nov 2026 to yesterday through the pipeline, so the figures in the tour below move on with the date. Run from India, the load takes several minutes, because every query crosses to Washington. **Reset demo** on the Reviewer console does the same from inside Vercel, much faster.
+Migrations and the sample load run by hand, never in the build. With no `APP_TODAY`, the sample load also runs every day from 2 Nov 2026 to yesterday through the pipeline, so the figures in the tour below move on with the date. Run from India, the load takes over an hour, because every query crosses to Washington at about 300 ms. So run only `npm run db:migrate` and `npm run db:seed` until the accounts users exist, stop it, sign in as `9000000100`, and press **Reset demo** on the Reviewer console. That runs the same load inside Vercel next to the database. Never leave a local load running: it holds the pipeline lock, and the site's Reset then skips days.
 
 **Limits:**
 - Preview deployments sit behind Vercel's login, so the test gateway works on the production address only.
