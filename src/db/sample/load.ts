@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { rupees } from "@/domain/money";
+import { today } from "@/lib/clock";
 import { replayDays } from "@/lib/pipeline";
 import { runRiskCheck } from "@/lib/risk";
 import { db } from "../client";
@@ -103,6 +104,11 @@ export async function loadSampleData() {
     "replay",
   );
   await runRiskCheck(SAMPLE_TODAY, { useAi: true });
+
+  // On a live date, the days since the sample ends run as scheduled days would have.
+  // Today is left to the daily job, as the sample's own last day is.
+  const live = today();
+  if (live > SAMPLE_TODAY) await replayDays(SAMPLE_TODAY, live, [], "replay");
 
   return { students: sample.students.length };
 }
